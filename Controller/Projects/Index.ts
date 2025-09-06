@@ -121,34 +121,23 @@ export const Update = async (req: Request, res: Response) => {
 
                 await pool.query('DELETE FROM "file" WHERE "Link" = $1', [imageLink])
             }
-        } else {
-            const imageLink = thisProject.image
-
-            if (imageLink) {
-                const { rows: fileRows } = await pool.query(`SELECT * FROM "file" WHERE "Link" = $1`, [imageLink])
-
-                const imageData = fileRows[0]
-
-                await cloudinary.uploader.destroy(imageData.Public_ID)
-
-                await pool.query('DELETE FROM "file" WHERE "Link" = $1', [imageLink])
-            }
-        }
+        } 
 
         const values = [
             data?.name,                               // name (NOT NULL)
-            imageNew || data?.image || "",                        // image
+            imageNew || thisProject?.image || "",                        // image
             data?.github || "",                       // github
             data?.live || "",                         // live
             data?.description || "",                  // description
             data?.reason || "",                        // reason
             data?.isspecial ?? false,                 // isspecial (boolean)
             data?.techstacks? JSON.parse(data?.techstacks) : [],                    // techstacks (array)
-            id                                // uid (NOT NULL)
+            id ,
+            projectId                              // uid (NOT NULL)
         ];
 
         // Query string with numbered placeholders
-        const query = `UPDATE project SET name = $1, image = $2, github = $3, live = $4, description = $5, reason = $6, isspecial = $7, techstacks = $8 WHERE uid = $9 RETURNING *;
+        const query = `UPDATE project SET name = $1, image = $2, github = $3, live = $4, description = $5, reason = $6, isspecial = $7, techstacks = $8 WHERE uid = $9 AND id =$10 RETURNING *;
 `;
 
         // Execute
